@@ -1,7 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore, doc, setDoc } from "firebase/firestore";
 
-// Replace this with your actual Firebase config later
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -11,22 +10,29 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+let app;
+export let db;
 
-// Helper function to save the site configuration
+// Force it to tell us if initialization fails
+try {
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  console.log("Firebase initialized successfully!");
+} catch (error) {
+  console.error("FIREBASE INIT ERROR:", error);
+}
+
 export const saveProjectToFirebase = async (userId, siteData) => {
+  console.log("--> Save button was clicked! Function is running...");
   try {
+    if (!db) throw new Error("Database was never initialized!");
+
     const projectRef = doc(db, "projects", userId);
-
-    // Attempt to save to Firestore
     await setDoc(projectRef, siteData);
-
-    console.log("Project saved successfully to Firebase!");
+    console.log("SUCCESS: Project saved successfully to Firebase!");
     return true;
   } catch (error) {
-    // If Firebase blocks it due to security rules, it will log here
-    console.error("FIREBASE ERROR: Could not save project.", error.message);
+    console.error("FIREBASE SAVE ERROR:", error);
     return false;
   }
 };

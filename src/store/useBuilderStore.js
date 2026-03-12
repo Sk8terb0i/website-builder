@@ -40,12 +40,12 @@ const useBuilderStore = create((set, get) => ({
     siteName: "My Studio Project",
     mode: "light",
     theme: JSON.parse(JSON.stringify(defaultTheme)),
-    pages: { home: [], about: [] }, // Pages hold arrays of sections
+    pages: { home: [], about: [] },
   },
 
   // UI State (Not saved to Firebase)
   isSaving: false,
-  activePage: "home", // Tracks which page is currently on the canvas
+  activePage: "home",
 
   // --- ACTIONS ---
   setMode: (mode) =>
@@ -56,32 +56,31 @@ const useBuilderStore = create((set, get) => ({
   // Page Management
   addPage: (pageName) =>
     set((state) => {
-      // Format the name to be a clean ID (e.g., "Contact Us" -> "contact-us")
       const pageId = pageName
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "-")
         .replace(/-+/g, "-");
-      if (!pageId || state.siteConfig.pages[pageId]) return state; // Prevent empty or duplicate pages
+
+      if (!pageId || state.siteConfig.pages[pageId]) return state;
 
       return {
         siteConfig: {
           ...state.siteConfig,
           pages: { ...state.siteConfig.pages, [pageId]: [] },
         },
-        activePage: pageId, // Automatically switch to the new page
+        activePage: pageId,
       };
     }),
 
   removePage: (pageId) =>
     set((state) => {
-      if (pageId === "home") return state; // Protect the home page from deletion
+      if (pageId === "home") return state;
 
       const newPages = { ...state.siteConfig.pages };
       delete newPages[pageId];
 
       return {
         siteConfig: { ...state.siteConfig, pages: newPages },
-        // If they deleted the page they were looking at, bounce them back to home
         activePage: state.activePage === pageId ? "home" : state.activePage,
       };
     }),
@@ -90,8 +89,11 @@ const useBuilderStore = create((set, get) => ({
     set((state) => {
       const updatedTheme = { ...state.siteConfig.theme };
       updatedTheme[mode] = { ...updatedTheme[mode], ...newColors };
-      if (mode === "light")
+
+      if (mode === "light") {
         updatedTheme.dark = generateDarkMode(updatedTheme.light);
+      }
+
       return { siteConfig: { ...state.siteConfig, theme: updatedTheme } };
     }),
 
@@ -102,12 +104,56 @@ const useBuilderStore = create((set, get) => ({
         theme: JSON.parse(JSON.stringify(defaultTheme)),
       },
     })),
+
+  // Firebase Save
   saveProject: async () => {
-    /* ... Keep your existing save logic ... */
+    console.log("Zustand: Save action triggered!");
+    set({ isSaving: true });
+
+    try {
+      const currentConfig = get().siteConfig;
+      const success = await saveProjectToFirebase("user_123", currentConfig);
+
+      if (success) {
+        alert("Awesome! Project saved successfully!");
+      } else {
+        alert("Uh oh, failed to save. Check the console.");
+      }
+    } catch (err) {
+      console.error("Zustand Save Error:", err);
+      alert("A critical error occurred while saving.");
+    } finally {
+      set({ isSaving: false });
+    }
   },
-  addSection: (pageName, sectionData) => {
-    /* ... Keep existing ... */
-  },
+
+  // Restored Section Management
+  addSection: (pageName, sectionData) =>
+    set((state) => ({
+      siteConfig: {
+        ...state.siteConfig,
+        pages: {
+          ...state.siteConfig.pages,
+          [pageName]: [...state.siteConfig.pages[pageName], sectionData],
+        },
+      },
+    })),
+
+  updateSectionProps: (pageName, sectionId, newProps) =>
+    set((state) => {
+      const updatedPage = state.siteConfig.pages[pageName].map((section) =>
+        section.id === sectionId
+          ? { ...section, props: { ...section.props, ...newProps } }
+          : section,
+      );
+
+      return {
+        siteConfig: {
+          ...state.siteConfig,
+          pages: { ...state.siteConfig.pages, [pageName]: updatedPage },
+        },
+      };
+    }),
 }));
 
 export default useBuilderStore;
