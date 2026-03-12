@@ -1,7 +1,6 @@
 import { create } from "zustand";
 
 const useBuilderStore = create((set) => ({
-  // The global state of the user's website
   siteConfig: {
     siteName: "My New Website",
     mode: "light", // 'light' or 'dark'
@@ -21,18 +20,24 @@ const useBuilderStore = create((set) => ({
         accent: "#6d783f",
       },
     },
-    pages: {
-      home: [],
-      about: [],
-    },
+    pages: { home: [], about: [] },
   },
 
-  // Actions to modify the state
-  updateTheme: (newColors) =>
+  // NEW: Action to switch between light and dark mode
+  setMode: (mode) =>
+    set((state) => ({
+      siteConfig: { ...state.siteConfig, mode },
+    })),
+
+  // FIXED: Now takes 'mode' so it knows which colors to edit
+  updateTheme: (mode, newColors) =>
     set((state) => ({
       siteConfig: {
         ...state.siteConfig,
-        theme: { ...state.siteConfig.theme, ...newColors },
+        theme: {
+          ...state.siteConfig.theme,
+          [mode]: { ...state.siteConfig.theme[mode], ...newColors },
+        },
       },
     })),
 
@@ -57,10 +62,7 @@ const useBuilderStore = create((set) => ({
       return {
         siteConfig: {
           ...state.siteConfig,
-          pages: {
-            ...state.siteConfig.pages,
-            [pageName]: updatedPage,
-          },
+          pages: { ...state.siteConfig.pages, [pageName]: updatedPage },
         },
       };
     }),

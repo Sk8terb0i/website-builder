@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  /* These map your CSS variables to Tailwind classes like bg-site-primary */
   --color-site-text: var(--theme-text);
   --color-site-bg: var(--theme-bg);
   --color-site-primary: var(--theme-primary);
@@ -9,6 +10,7 @@
 }
 
 :root {
+  /* These are your Light Mode defaults */
   --theme-text: #110d19;
   --theme-bg: #f4f2f8;
   --theme-primary: #765ba9;
@@ -16,8 +18,19 @@
   --theme-accent: #b4bf86;
 }
 
-/* Global resets for a cleaner feel */
+/* Adding this ensures that whenever --theme- variables change 
+  (which they will when you toggle mode), the whole UI fades smoothly.
+*/
+* {
+  transition-property: color, background-color, border-color, outline-color, decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
 }
