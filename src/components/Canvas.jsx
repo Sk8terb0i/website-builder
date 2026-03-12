@@ -4,6 +4,8 @@ import useBuilderStore from "../store/useBuilderStore";
 export default function Canvas() {
   const [viewMode, setViewMode] = useState("desktop");
   const siteConfig = useBuilderStore((state) => state.siteConfig);
+  const saveProject = useBuilderStore((state) => state.saveProject);
+  const isSaving = useBuilderStore((state) => state.isSaving);
 
   const getCanvasWidth = () => {
     switch (viewMode) {
@@ -40,8 +42,12 @@ export default function Canvas() {
           ))}
         </div>
 
-        <button className="bg-site-text text-site-bg px-5 py-2 text-[10px] font-bold uppercase tracking-widest hover:opacity-80 transition-all cursor-pointer">
-          Export Code
+        <button
+          onClick={saveProject}
+          disabled={isSaving}
+          className="bg-site-primary text-site-bg px-5 py-2 text-[10px] font-bold uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all cursor-pointer shadow-md disabled:opacity-50"
+        >
+          {isSaving ? "Saving..." : "Save Project"}
         </button>
       </div>
 
