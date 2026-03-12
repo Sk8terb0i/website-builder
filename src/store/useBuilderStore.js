@@ -4,17 +4,38 @@ const useBuilderStore = create((set) => ({
   // The global state of the user's website
   siteConfig: {
     siteName: "My New Website",
-    language: "en",
+    mode: "light", // 'light' or 'dark'
+    theme: {
+      light: {
+        text: "#110d19",
+        background: "#f4f2f8",
+        primary: "#765ba9",
+        secondary: "#cebba2",
+        accent: "#b4bf86",
+      },
+      dark: {
+        text: "#ebe7f3",
+        background: "#09070d",
+        primary: "#7156a4",
+        secondary: "#5e4a31",
+        accent: "#6d783f",
+      },
+    },
     pages: {
-      home: [
-        // We will push objects here when a user adds a section!
-        // Example: { id: 1, type: 'HeroA', props: { title: 'Hello' } }
-      ],
+      home: [],
       about: [],
     },
   },
 
   // Actions to modify the state
+  updateTheme: (newColors) =>
+    set((state) => ({
+      siteConfig: {
+        ...state.siteConfig,
+        theme: { ...state.siteConfig.theme, ...newColors },
+      },
+    })),
+
   addSection: (pageName, sectionData) =>
     set((state) => ({
       siteConfig: {
