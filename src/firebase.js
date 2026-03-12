@@ -3,12 +3,12 @@ import { getFirestore, doc, setDoc } from "firebase/firestore";
 
 // Replace this with your actual Firebase config later
 const firebaseConfig = {
-  apiKey: "AIzaSyCZlW8wVEPg4bATYRcFH5zPCCCERWv7GNg",
-  authDomain: "website-builder-storage-1709a.firebaseapp.com",
-  projectId: "website-builder-storage-1709a",
-  storageBucket: "website-builder-storage-1709a.firebasestorage.app",
-  messagingSenderId: "912182218533",
-  appId: "1:912182218533:web:bf3e3571a8e8cc23d614cc",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 const app = initializeApp(firebaseConfig);

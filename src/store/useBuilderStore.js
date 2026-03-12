@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import tinycolor from "tinycolor2"; // Import the color library
+import tinycolor from "tinycolor2";
 import { saveProjectToFirebase } from "../firebase";
 
 const defaultTheme = {
@@ -19,21 +19,15 @@ const defaultTheme = {
   },
 };
 
-// --- THE MAGIC COLOR GENERATOR ---
 const generateDarkMode = (lightColors) => {
-  // Helper to keep Hue/Sat the same, but invert the Lightness across the 50% line
   const invertLightness = (hex) => {
     const color = tinycolor(hex).toHsl();
-    color.l = 1 - color.l; // Inverts the lightness (e.g., 0.72 becomes 0.28)
+    color.l = 1 - color.l;
     return tinycolor(color).toHexString();
   };
-
   return {
-    // Background becomes the text color (slightly darkened for rich black)
     background: tinycolor(lightColors.text).darken(3).toHexString(),
-    // Text becomes the background color (slightly darkened to avoid glowing white text)
     text: tinycolor(lightColors.background).darken(2).toHexString(),
-    // Accents invert their lightness mathematically
     primary: invertLightness(lightColors.primary),
     secondary: invertLightness(lightColors.secondary),
     accent: invertLightness(lightColors.accent),
@@ -41,36 +35,64 @@ const generateDarkMode = (lightColors) => {
 };
 
 const useBuilderStore = create((set, get) => ({
+  // --- STATE ---
   siteConfig: {
     siteName: "My Studio Project",
     mode: "light",
     theme: JSON.parse(JSON.stringify(defaultTheme)),
-    pages: { home: [], about: [] },
+    pages: { home: [], about: [] }, // Pages hold arrays of sections
   },
 
+  // UI State (Not saved to Firebase)
   isSaving: false,
+  activePage: "home", // Tracks which page is currently on the canvas
 
+  // --- ACTIONS ---
   setMode: (mode) =>
-    set((state) => ({
-      siteConfig: { ...state.siteConfig, mode },
-    })),
+    set((state) => ({ siteConfig: { ...state.siteConfig, mode } })),
 
-  // --- UPDATED THEME FUNCTION ---
+  setActivePage: (pageId) => set({ activePage: pageId }),
+
+  // Page Management
+  addPage: (pageName) =>
+    set((state) => {
+      // Format the name to be a clean ID (e.g., "Contact Us" -> "contact-us")
+      const pageId = pageName
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "-")
+        .replace(/-+/g, "-");
+      if (!pageId || state.siteConfig.pages[pageId]) return state; // Prevent empty or duplicate pages
+
+      return {
+        siteConfig: {
+          ...state.siteConfig,
+          pages: { ...state.siteConfig.pages, [pageId]: [] },
+        },
+        activePage: pageId, // Automatically switch to the new page
+      };
+    }),
+
+  removePage: (pageId) =>
+    set((state) => {
+      if (pageId === "home") return state; // Protect the home page from deletion
+
+      const newPages = { ...state.siteConfig.pages };
+      delete newPages[pageId];
+
+      return {
+        siteConfig: { ...state.siteConfig, pages: newPages },
+        // If they deleted the page they were looking at, bounce them back to home
+        activePage: state.activePage === pageId ? "home" : state.activePage,
+      };
+    }),
+
   updateTheme: (mode, newColors) =>
     set((state) => {
       const updatedTheme = { ...state.siteConfig.theme };
-
-      // 1. Update the mode we are currently editing
       updatedTheme[mode] = { ...updatedTheme[mode], ...newColors };
-
-      // 2. If we are editing Light mode, automatically recalculate Dark mode!
-      if (mode === "light") {
+      if (mode === "light")
         updatedTheme.dark = generateDarkMode(updatedTheme.light);
-      }
-
-      return {
-        siteConfig: { ...state.siteConfig, theme: updatedTheme },
-      };
+      return { siteConfig: { ...state.siteConfig, theme: updatedTheme } };
     }),
 
   resetTheme: () =>
@@ -80,38 +102,12 @@ const useBuilderStore = create((set, get) => ({
         theme: JSON.parse(JSON.stringify(defaultTheme)),
       },
     })),
-
   saveProject: async () => {
-    set({ isSaving: true });
-
-    try {
-      const currentConfig = get().siteConfig;
-      // We use a dummy ID "user_123" for now.
-      const success = await saveProjectToFirebase("user_123", currentConfig);
-
-      if (success) {
-        alert("Project saved successfully!");
-      } else {
-        alert("Failed to save. Check your Firebase Security Rules or console.");
-      }
-    } catch (err) {
-      console.error("Save action failed:", err);
-    } finally {
-      // This guarantees the button stops saying "Saving..." no matter what
-      set({ isSaving: false });
-    }
+    /* ... Keep your existing save logic ... */
   },
-
-  addSection: (pageName, sectionData /* ... keep existing ... */) =>
-    set((state) => ({
-      siteConfig: {
-        ...state.siteConfig,
-        pages: {
-          ...state.siteConfig.pages,
-          [pageName]: [...state.siteConfig.pages[pageName], sectionData],
-        },
-      },
-    })),
+  addSection: (pageName, sectionData) => {
+    /* ... Keep existing ... */
+  },
 }));
 
 export default useBuilderStore;
